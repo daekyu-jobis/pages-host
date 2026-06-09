@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Week 사전 서베이 분석</title>
+<style>
+  :root {
+    --primary: #4F46E5;
+    --primary-light: #EEF2FF;
+    --purple: #7C3AED;
+    --cyan: #0891B2;
+    --green: #059669;
+    --amber: #D97706;
+    --red: #DC2626;
+    --slate: #1E293B;
+    --slate-mid: #475569;
+    --slate-light: #94A3B8;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --border: #E2E8F0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', sans-serif;
+    background: var(--bg);
+    color: var(--slate);
+    line-height: 1.6;
+  }
+
+  .page { max-width: 860px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(135deg, #1E1B4B 0%, #312E81 50%, #4338CA 100%);
+    border-radius: 20px;
+    padding: 48px 40px;
+    color: white;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 240px; height: 240px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 50%;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: 40%;
+    width: 300px; height: 300px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 50%;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 4px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+  }
+  .hero-sub {
+    font-size: 13px;
+    opacity: 0.7;
+    margin-bottom: 32px;
+  }
+  .hero-quote {
+    background: rgba(255,255,255,0.1);
+    border-left: 3px solid rgba(255,255,255,0.5);
+    padding: 16px 20px;
+    border-radius: 0 12px 12px 0;
+    font-size: 14px;
+    line-height: 1.8;
+    font-style: italic;
+    opacity: 0.9;
+  }
+
+  /* ── Key Stats ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 40px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, var(--primary), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.1;
+  }
+  .stat-label { font-size: 12px; color: var(--slate-mid); margin-top: 4px; font-weight: 500; }
+  .stat-sub { font-size: 11px; color: var(--slate-light); margin-top: 2px; }
+
+  /* ── Section ── */
+  .section { margin-bottom: 32px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .section-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .section-title { font-size: 16px; font-weight: 700; color: var(--slate); }
+  .section-n { font-size: 12px; color: var(--slate-light); font-weight: 400; margin-left: 4px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+
+  /* ── Bar Charts ── */
+  .bar-list { display: flex; flex-direction: column; gap: 12px; }
+  .bar-item {}
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 5px;
+  }
+  .bar-label { font-size: 13px; color: var(--slate-mid); }
+  .bar-value { font-size: 15px; font-weight: 700; color: var(--slate); }
+  .bar-track {
+    height: 8px;
+    background: var(--bg);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--primary), var(--purple));
+    transition: width 0.6s ease;
+  }
+  .bar-fill.green { background: linear-gradient(90deg, #059669, #10B981); }
+  .bar-fill.amber { background: linear-gradient(90deg, #D97706, #F59E0B); }
+  .bar-fill.red   { background: linear-gradient(90deg, #DC2626, #EF4444); }
+  .bar-fill.cyan  { background: linear-gradient(90deg, #0891B2, #06B6D4); }
+
+  /* ── Level Donut (CSS) ── */
+  .level-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+  .level-visual {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .level-bar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .level-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .level-bar-label { font-size: 12px; color: var(--slate-mid); width: 80px; flex-shrink: 0; }
+  .level-bar-count { font-size: 13px; font-weight: 700; color: var(--slate); width: 40px; text-align: right; }
+  .level-bar-track {
+    flex: 1;
+    height: 10px;
+    background: var(--bg);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .level-bar-fill { height: 100%; border-radius: 100px; }
+
+  .level-summary {
+    background: var(--primary-light);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+  .level-big { font-size: 48px; font-weight: 900; color: var(--primary); line-height: 1; }
+  .level-big-label { font-size: 12px; color: var(--slate-mid); margin-top: 4px; }
+  .level-detail { display: flex; gap: 16px; margin-top: 16px; justify-content: center; flex-wrap: wrap; }
+  .level-detail-item { text-align: center; }
+  .level-detail-num { font-size: 20px; font-weight: 800; }
+  .level-detail-sub { font-size: 11px; color: var(--slate-mid); }
+
+  /* ── Two Column ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .col-title { font-size: 12px; font-weight: 700; color: var(--slate-light); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px; }
+
+  /* ── Security ── */
+  .security-card {
+    background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+    border: 1px solid #FCD34D;
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .security-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .security-title { font-size: 15px; font-weight: 700; color: #92400E; }
+  .security-badge {
+    background: #DC2626;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 100px;
+  }
+  .security-alert {
+    background: white;
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .security-alert-label { font-size: 13px; color: var(--slate-mid); }
+  .security-alert-val { font-size: 18px; font-weight: 800; color: #DC2626; }
+  .security-alert-val.amber { color: #D97706; }
+  .security-need {
+    background: white;
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 12px;
+  }
+  .security-need-title { font-size: 12px; font-weight: 700; color: var(--slate-light); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+
+  /* ── Chapter Table ── */
+  .chapter-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .chapter-table th {
+    background: var(--slate);
+    color: white;
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  .chapter-table th:first-child { border-radius: 8px 0 0 0; }
+  .chapter-table th:last-child { border-radius: 0 8px 0 0; }
+  .chapter-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .chapter-table tr:last-child td { border-bottom: none; }
+  .chapter-table tr:nth-child(even) td { background: var(--bg); }
+
+  .chip {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .chip-blue { background: #EEF2FF; color: #4338CA; }
+  .chip-green { background: #ECFDF5; color: #065F46; }
+  .chip-amber { background: #FFFBEB; color: #92400E; }
+  .chip-red { background: #FEF2F2; color: #991B1B; }
+
+  .cell-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cell-bar-track {
+    width: 60px;
+    height: 6px;
+    background: #E2E8F0;
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .cell-bar-fill { height: 100%; border-radius: 100px; }
+
+  .best { font-weight: 800; }
+  .worst { color: var(--red); font-weight: 700; }
+  .warn { color: var(--amber); font-weight: 700; }
+
+  /* ── Insights ── */
+  .insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .insight-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .insight-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .insight-card.i1::before { background: linear-gradient(90deg, #4F46E5, #7C3AED); }
+  .insight-card.i2::before { background: linear-gradient(90deg, #DC2626, #F59E0B); }
+  .insight-card.i3::before { background: linear-gradient(90deg, #0891B2, #4F46E5); }
+  .insight-card.i4::before { background: linear-gradient(90deg, #059669, #0891B2); }
+  .insight-card.i5::before { background: linear-gradient(90deg, #7C3AED, #EC4899); }
+  .insight-card.i6::before { background: linear-gradient(90deg, #D97706, #DC2626); }
+  .insight-card.i7::before { background: linear-gradient(90deg, #1E293B, #4F46E5); }
+
+  .insight-num {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--slate-light);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .insight-title { font-size: 13px; font-weight: 800; color: var(--slate); margin-bottom: 8px; }
+  .insight-body { font-size: 12px; color: var(--slate-mid); line-height: 1.7; }
+  .insight-highlight {
+    display: inline-block;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+  }
+  .insight-card.i2 .insight-highlight { background: #FEF2F2; color: #DC2626; }
+  .insight-card.i7 .insight-highlight { background: #F0FDF4; color: #065F46; }
+
+  /* ── Mentor ── */
+  .mentor-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .mentor-tag {
+    background: var(--primary-light);
+    color: var(--primary);
+    border: 1px solid #C7D2FE;
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* ── Change Banner ── */
+  .change-banner {
+    background: linear-gradient(135deg, #ECFDF5, #D1FAE5);
+    border: 1px solid #6EE7B7;
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .change-title { font-size: 12px; font-weight: 700; color: #065F46; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+  .change-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .change-item { text-align: center; }
+  .change-arrow { font-size: 20px; font-weight: 900; }
+  .change-arrow.up { color: var(--green); }
+  .change-arrow.down-bad { color: var(--red); }
+  .change-arrow.good { color: var(--green); }
+  .change-desc { font-size: 11px; color: var(--slate-mid); margin-top: 2px; }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    padding-top: 32px;
+    font-size: 12px;
+    color: var(--slate-light);
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+
+  /* ── Pill row ── */
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .pill {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 100px;
+    font-size: 12px;
+    color: var(--slate-mid);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-tag">🔍 TF 검토용 · 2026.06</div>
+    <h1>AI Week 사전 서베이 분석</h1>
+    <div class="hero-sub">전체 + 조직별 + 리더 의견 통합본</div>
+    <div class="hero-quote">
+      97%가 AI를 쓰고 있지만 조직이 함께 방향을 본 적은 없다. 보안 기준도, 팀 단위 확산 구조도 없는 상태에서 잘하는 사람 개인 역량에 의존해 왔다. 해결하고 싶은 문제는 이미 있고, 비공식 멘토도 이미 작동 중이다 — AI Week는 이것을 조직 자산으로 전환하는 첫 시도다.
+    </div>
+  </div>
+
+  <!-- Key Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num">144명</div>
+      <div class="stat-label">최종 응답자</div>
+      <div class="stat-sub">전사 대상 · 5/21~6/9</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">97%</div>
+      <div class="stat-label">AI 활용 중</div>
+      <div class="stat-sub">초기 이상 응답자 기준</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">50%</div>
+      <div class="stat-label">문제 있음</div>
+      <div class="stat-sub">해커톤 소재 72명 확보</div>
+    </div>
+  </div>
+
+  <!-- 챕터 분포 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#EEF2FF;">🏢</div>
+      <span class="section-title">챕터별 응답 분포</span>
+    </div>
+    <div class="card">
+      <div class="bar-list">
+        <div class="bar-item">
+          <div class="bar-meta"><span class="bar-label">CGO — 비즈니스·서비스</span><span class="bar-value">56명 <span style="font-size:12px;color:#94A3B8;">39%</span></span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:39%"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-meta"><span class="bar-label">CBO — 마케팅·병원비환급·수익화</span><span class="bar-value">30명 <span style="font-size:12px;color:#94A3B8;">21%</span></span></div>
+          <div class="bar-track"><div class="bar-fill cyan" style="width:21%"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-meta"><span class="bar-label">CTO — 개발</span><span class="bar-value">19명 <span style="font-size:12px;color:#94A3B8;">13%</span></span></div>
+          <div class="bar-track"><div class="bar-fill green" style="width:13%"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-meta"><span class="bar-label">CFO — 재무·정보보호·경영관리</span><span class="bar-value">18명 <span style="font-size:12px;color:#94A3B8;">13%</span></span></div>
+          <div class="bar-track"><div class="bar-fill amber" style="width:13%"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-meta"><span class="bar-label">기타 (피플셀 등)</span><span class="bar-value">14명 <span style="font-size:12px;color:#94A3B8;">10%</span></span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:10%;background:#94A3B8;"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-meta"><span class="bar-label">CSO — AI 서비스셀</span><span class="bar-value">7명 <span style="font-size:12px;color:#94A3B8;">5%</span></span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:5%;background:linear-gradient(90deg,#7C3AED,#EC4899)"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI 활용 수준 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#EEF2FF;">📊</div>
+      <span class="section-title">AI 활용 수준</span>
+    </div>
+    <div class="card">
+      <div class="level-grid">
+        <div class="level-visual">
+          <div class="level-bar-item">
+            <div class="level-dot" style="background:#4F46E5;"></div>
+            <span class="level-bar-label">적극활용</span>
+            <div class="level-bar-track"><div class="level-bar-fill" style="width:53%;background:#4F46E5;"></div></div>
+            <span class="level-bar-count">77명</span>
+          </div>
+          <div class="level-bar-item">
+            <div class="level-dot" style="background:#7C3AED;"></div>
+            <span class="level-bar-label">단순활용</span>
+            <div class="level-bar-track"><div class="level-bar-fill" style="width:29%;background:#7C3AED;"></div></div>
+            <span class="level-bar-count">42명</span>
+          </div>
+          <div class="level-bar-item">
+            <div class="level-dot" style="background:#059669;"></div>
+            <span class="level-bar-label">고도화</span>
+            <div class="level-bar-track"><div class="level-bar-fill" style="width:15%;background:#059669;"></div></div>
+            <span class="level-bar-count">21명</span>
+          </div>
+          <div class="level-bar-item">
+            <div class="level-dot" style="background:#94A3B8;"></div>
+            <span class="level-bar-label">초기단계</span>
+            <div class="level-bar-track"><div class="level-bar-fill" style="width:3%;background:#94A3B8;"></div></div>
+            <span class="level-bar-count">4명</span>
+          </div>
+        </div>
+        <div class="level-summary">
+          <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;">고도화 + 적극활용</div>
+          <div class="level-big">68%</div>
+          <div class="level-big-label">단순 질문·요약 이상으로 활용 중</div>
+          <div class="level-detail">
+            <div class="level-detail-item">
+              <div class="level-detail-num" style="color:#059669;">21명</div>
+              <div class="level-detail-sub">고도화</div>
+            </div>
+            <div class="level-detail-item">
+              <div class="level-detail-num" style="color:#4F46E5;">77명</div>
+              <div class="level-detail-sub">적극활용</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 활용 방식 & 범위 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#ECFDF5;">🔄</div>
+      <span class="section-title">활용 방식 & 업무 범위</span>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="col-title">활용 방식</div>
+        <div class="bar-list">
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">업무 흐름에 끼워 반복 활용</span><span class="bar-value">48%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:48%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">자동화·도구 연결</span><span class="bar-value">25%</span></div>
+            <div class="bar-track"><div class="bar-fill green" style="width:25%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">검색·요약·초안 작성</span><span class="bar-value">25%</span></div>
+            <div class="bar-track"><div class="bar-fill cyan" style="width:25%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">거의 안 씀</span><span class="bar-value">2%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:2%;background:#94A3B8"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="col-title">업무 범위</div>
+        <div class="bar-list">
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">팀 단위 업무</span><span class="bar-value">46%</span></div>
+            <div class="bar-track"><div class="bar-fill green" style="width:46%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">개인 업무</span><span class="bar-value">42%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:42%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">여러 팀에 걸친 프로세스</span><span class="bar-value">10%</span></div>
+            <div class="bar-track"><div class="bar-fill cyan" style="width:10%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">개인 참고·아이디어</span><span class="bar-value">3%</span></div>
+            <div class="bar-track"><div class="bar-fill amber" style="width:3%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 보안 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#FEF3C7;">🔐</div>
+      <span class="section-title">보안 인식 & 행동</span>
+    </div>
+    <div class="security-card">
+      <div class="security-header">
+        <span class="security-title">⚠️ 기준 없이 감으로 판단 중</span>
+        <span class="security-badge">즉각 가이드 필요</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div class="security-alert">
+          <span class="security-alert-label">그냥 통째로 붙여 넣는다</span>
+          <span class="security-alert-val">24%</span>
+        </div>
+        <div class="security-alert">
+          <span class="security-alert-label">입력 주저 경험 (자주+가끔)</span>
+          <span class="security-alert-val amber">68%</span>
+        </div>
+        <div class="security-alert">
+          <span class="security-alert-label">보안 규칙 필요</span>
+          <span class="security-alert-val amber">84%</span>
+        </div>
+        <div class="security-alert">
+          <span class="security-alert-label">해외 서버 전송 인지</span>
+          <span class="security-alert-val" style="color:#059669;">65%</span>
+        </div>
+      </div>
+      <div class="security-need">
+        <div class="security-need-title">구성원이 필요하다고 한 것</div>
+        <div class="bar-list">
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">🥇 "써도/안 돼요" 판단 기준 정리본</span><span class="bar-value">40%</span></div>
+            <div class="bar-track"><div class="bar-fill amber" style="width:40%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">🥈 AI 도구별 보안 설정 방법 안내</span><span class="bar-value">33%</span></div>
+            <div class="bar-track"><div class="bar-fill amber" style="width:33%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">🥉 실제 사고 사례 기반 보안 교육</span><span class="bar-value">15%</span></div>
+            <div class="bar-track"><div class="bar-fill amber" style="width:15%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 챕터 비교 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#F0FDF4;">🏆</div>
+      <span class="section-title">챕터 비교 한눈에 보기</span>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <table class="chapter-table">
+        <thead>
+          <tr>
+            <th>챕터</th>
+            <th>n</th>
+            <th>고도화+적극 ↑</th>
+            <th>팀이상 범위 ↑</th>
+            <th>문제있음 ↑</th>
+            <th>통째입력 ↓</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>CTO</strong></td>
+            <td>19명</td>
+            <td>
+              <div class="cell-bar">
+                <div class="cell-bar-track"><div class="cell-bar-fill" style="width:84%;background:#4F46E5;"></div></div>
+                <span class="best">84%</span>
+              </div>
+            </td>
+            <td>
+              <div class="cell-bar">
+                <div class="cell-bar-track"><div class="cell-bar-fill" style="width:68%;background:#059669;"></div></div>
+                <span class="best">68%</span>
+              </div>
+            </td>
+            <td>32%</td>
+            <td>21%</td>
+          </tr>
+          <tr>
+            <td><strong>CGO</strong></td>
+            <td>56명</td>
+            <td>
+              <div class="cell-bar">
+                <div class="cell-bar-track"><div class="cell-bar-fill" style="width:71%;background:#4F46E5;"></div></div>
+                <span>71%</span>
+              </div>
+            </td>
+            <td>
+              <div class="cell-bar">
+                <div class="cell-bar-track"><div class="cell-bar-fill" style="width:59%;background:#059669;"></div></div>
+                <span>59%</span>
+              </div>
+            </td>
+            <td>50%</td>
+            <td><span class="worst">29% ⚠️</span></td>
+          </tr>
+          <tr>
+            <td><strong>CBO</strong></td>
+            <td>30명</td>
+            <td>
+              <div class="cell-bar">
+                <div class="cell-bar-track"><div class="cell-bar-fill" style="width:67%;background:#4F46E5;"></div></div>
+                <span>67%</span>
+              </div>
+            </td>
+            <td>
+              <div class="cell-bar">
+                <div class="cell-bar-track"><div class="cell-bar-fill" style="width:57%;background:#059669;"></div></div>
+                <span>57%</span>
+              </div>
+            </td>
+            <td>53%</td>
+            <td><span class="warn">23%</span></td>
+          </tr>
+          <tr>
+            <td><strong>CFO</strong></td>
+            <td>18명</td>
+            <td>
+              <div class="cell-bar">
+                <div class="cell-bar-track"><div class="cell-bar-fill" style="width:61%;background:#4F46E5;"></div></div>
+                <span>61%</span>
+              </div>
+            </td>
+            <td>
+              <div class="cell-bar">
+                <div class="cell-bar-track"><div class="cell-bar-fill" style="width:44%;background:#D97706;"></div></div>
+                <span class="warn">44%</span>
+              </div>
+            </td>
+            <td><span class="best">61%</span></td>
+            <td><span style="color:#059669;font-weight:700;">6%</span></td>
+          </tr>
+          <tr>
+            <td><strong>CSO</strong></td>
+            <td>7명</td>
+            <td>
+              <div class="cell-bar">
+                <div class="cell-bar-track"><div class="cell-bar-fill" style="width:57%;background:#7C3AED;"></div></div>
+                <span>57%</span>
+              </div>
+            </td>
+            <td>
+              <div class="cell-bar">
+                <div class="cell-bar-track"><div class="cell-bar-fill" style="width:57%;background:#059669;"></div></div>
+                <span>57%</span>
+              </div>
+            </td>
+            <td>29%</td>
+            <td>14%</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="padding:12px 16px;background:#F8FAFC;font-size:11px;color:#94A3B8;border-top:1px solid #E2E8F0;">
+        ↑ 높을수록 좋음 &nbsp;|&nbsp; 통째입력 ↓ 낮을수록 좋음 &nbsp;|&nbsp; ⚠️ CGO 통째입력 29%로 전체 챕터 중 최고
+      </div>
+    </div>
+  </div>
+
+  <!-- 핵심 인사이트 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#EEF2FF;">💡</div>
+      <span class="section-title">핵심 인사이트 7</span>
+    </div>
+    <div class="insight-grid">
+      <div class="insight-card i1">
+        <div class="insight-num">Insight 01</div>
+        <div class="insight-title">AI는 쓰고 있다. 단, 개인 서랍 안에서</div>
+        <div class="insight-body">
+          97%가 쓰고 있지만 <span class="insight-highlight">42%는 "혼자 하는 업무"</span>에 그침. 팀 단위 활용 46%로 소폭 앞서지만, 공유 미경험 10%·"핵심만 정리해서" 공유 76% → AI 대화 자체가 조직 자산으로 쌓이지 않는 구조.
+        </div>
+      </div>
+      <div class="insight-card i2">
+        <div class="insight-num">Insight 02</div>
+        <div class="insight-title">24%가 내용을 통째로 붙여 넣는다</div>
+        <div class="insight-body">
+          전체 <span class="insight-highlight">24%가 내용을 그냥 통째 입력</span>. CGO가 29%로 챕터 중 보안 리스크 최고. 84%가 보안 규칙이 필요하다고 했으나 기준은 없음. "써도/안 돼요" 기준서가 1순위 니즈(40%).
+        </div>
+      </div>
+      <div class="insight-card i3">
+        <div class="insight-num">Insight 03</div>
+        <div class="insight-title">레벨 편차가 팀 단위 확산을 막고 있다</div>
+        <div class="insight-body">
+          리더 <span class="insight-highlight">46%가 "편차가 너무 크다"</span>를 1순위로 꼽음. CFO는 팀이상 범위 44%로 최저. 비공식 멘토가 없었다면 CBO도 비슷했을 것.
+        </div>
+      </div>
+      <div class="insight-card i4">
+        <div class="insight-num">Insight 04</div>
+        <div class="insight-title">해결하고 싶은 문제는 있다. CFO가 최고</div>
+        <div class="insight-body">
+          50%가 문제 있음 응답. <span class="insight-highlight">CFO 61%, CBO 53%, CGO 50%</span> 순. 팀·조직 단위 문제 58명 → 해커톤 소재 충분. CTO는 32%로 낮음 — 이미 많이 해결 중.
+        </div>
+      </div>
+      <div class="insight-card i5">
+        <div class="insight-num">Insight 05</div>
+        <div class="insight-title">비공식 멘토가 이미 작동 중</div>
+        <div class="insight-body">
+          박혜빈·엄도연 등이 자발적 세션·비공식 전파로 조직 확산을 이끌고 있음. CBO·CGO에서 <span class="insight-highlight">"혜빈님 세션 이후 쓰기 시작"</span>이 반복 언급됨.
+        </div>
+      </div>
+      <div class="insight-card i6">
+        <div class="insight-num">Insight 06</div>
+        <div class="insight-title">CFO는 의지는 있으나 팀 확산 구조 없다</div>
+        <div class="insight-body">
+          고도화 0명, 팀 확장 44%로 전 챕터 최저. 개인 레벨은 <span class="insight-highlight">61%로 의지는 있으나</span> 팀으로 연결되지 않는 구조. 문제있음 61%로 전체 최고 — 동기가 가장 강하다. 멘토 매칭 우선 대상.
+        </div>
+      </div>
+      <div class="insight-card i7" style="grid-column: span 2;">
+        <div class="insight-num">Insight 07 — 리더 핵심 제언</div>
+        <div class="insight-title">"AI 문제해결자" 역할 분리 필요성이 제기됐다</div>
+        <div class="insight-body">
+          CGO 택스 레버리지셀 리더 제언: 잘 가공된 데이터를 다루는 직군일수록 AI가 일을 잘 하고, 그 직군에 높은 AI 비용을 집중 투자해야 한다. <br><br>
+          <span class="insight-highlight">개발만 하는 개발자</span> (IDE AI만 지원) &nbsp;|&nbsp;
+          <span class="insight-highlight">AI 못 쓰는 비개발자</span> (플러그인 수준) &nbsp;|&nbsp;
+          <span class="insight-highlight">AI 문제해결자</span> (MAX PRO 집중 투자) — 세 그룹으로 차등화 제안. AI Week 이후 거버넌스 설계의 핵심 아젠다.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 자연 발생 멘토 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#F5F3FF;">🌱</div>
+      <span class="section-title">자연 발생 AI 멘토 (Q27 추천)</span>
+    </div>
+    <div class="card">
+      <div style="font-size:13px;color:var(--slate-mid);margin-bottom:12px;">이미 비공식 멘토 구조가 작동 중 — AI Week를 통해 공식화 가능</div>
+      <div class="mentor-grid">
+        <div class="mentor-tag">박혜빈 ⭐ 최다 언급</div>
+        <div class="mentor-tag">엄도연</div>
+        <div class="mentor-tag">하승수</div>
+        <div class="mentor-tag">심진욱</div>
+        <div class="mentor-tag">조경수</div>
+        <div class="mentor-tag">강병규</div>
+        <div class="mentor-tag">서승환</div>
+        <div class="mentor-tag">박병호</div>
+        <div class="mentor-tag">황성우</div>
+        <div class="mentor-tag">한상욱</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 원하는 세션 주제 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#FEF3C7;">🎯</div>
+      <span class="section-title">구성원이 원하는 세션 주제</span>
+    </div>
+    <div class="card">
+      <div class="pill-row">
+        <div class="pill">🔐 보안 가이드라인 — 어디까지 넣어도 되는지</div>
+        <div class="pill">💼 다른 팀 실무 활용 사례 공유</div>
+        <div class="pill">🙋 비개발자를 위한 쉬운 활용법</div>
+        <div class="pill">⚡ 자동화 사례</div>
+        <div class="pill">💻 클로드 코드 & 깃헙 기초</div>
+        <div class="pill">🏗 조직 단위 AI 활용 (스킬, 거버넌스)</div>
+        <div class="pill">🔗 직무 간 AI 활용 흐름 이해</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 리더 의견 요약 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#F0FDF4;">👥</div>
+      <span class="section-title">리더 의견 요약</span>
+      <span class="section-n">24명 응답</span>
+    </div>
+    <div class="two-col" style="margin-bottom:16px;">
+      <div class="card" style="text-align:center;">
+        <div style="font-size:11px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">조직 AI 활용 자평</div>
+        <div style="display:flex;justify-content:center;gap:20px;">
+          <div>
+            <div style="font-size:28px;font-weight:900;color:#059669;">12명</div>
+            <div style="font-size:12px;color:#475569;">잘 활용 중</div>
+          </div>
+          <div>
+            <div style="font-size:28px;font-weight:900;color:#D97706;">10명</div>
+            <div style="font-size:12px;color:#475569;">편차 있음</div>
+          </div>
+          <div>
+            <div style="font-size:28px;font-weight:900;color:#DC2626;">2명</div>
+            <div style="font-size:12px;color:#475569;">초기 단계</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:11px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;">팀 활용이 안 되는 이유</div>
+        <div class="bar-list">
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">팀원 간 레벨 편차</span><span class="bar-value">11명</span></div>
+            <div class="bar-track"><div class="bar-fill red" style="width:85%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">시간이 없다</span><span class="bar-value">5명</span></div>
+            <div class="bar-track"><div class="bar-fill amber" style="width:40%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">자산화 방법 모름</span><span class="bar-value">5명</span></div>
+            <div class="bar-track"><div class="bar-fill amber" style="width:40%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">어떤 업무에 써야 할지 모름</span><span class="bar-value">4명</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:32%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span class="bar-label">보안·정책 기준 불명확</span><span class="bar-value">4명</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:32%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    AI Week 사전 서베이 분석 · 144명 응답 · 2026.06 · 피플셀
+  </div>
+
+</div>
+</body>
+</html>
